@@ -81,5 +81,15 @@ export const store = {
     if (!open.length) { data.riddles = data.riddles.slice(-5); open = Array.from({ length: count }, (_, i) => i).filter((i) => !data.riddles.includes(i)); }
     return pick(Math.random, open);
   },
+  // Makes a puzzle that isn't one of the last few he saw in this game.
+  unlike(id, make, name) {
+    const recent = ((data.recent ??= {})[id] ??= []);
+    let p = make();
+    for (let t = 0; t < 30 && recent.includes(name(p)); t++) p = make();
+    recent.push(name(p));
+    if (recent.length > 8) recent.shift();
+    save();
+    return p;
+  },
   usedRiddle(i) { data.riddles.push(i); save(); },
 };

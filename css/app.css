@@ -57,7 +57,7 @@ svg { display: block; width: 100%; height: 100%; }
 .prizes span { display: block; font-size: 2.75rem; line-height: 1.2; }
 .prizes small { display: block; font-size: .875rem; line-height: 1.15; }
 
-.rooms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 22px; }
+.rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; }
 .room { display: grid; justify-items: start; align-content: start; gap: 4px; text-align: left; }
 .room .icon { width: 100%; height: 132px; padding: 14px; margin-bottom: 8px; background: var(--deep); border-radius: 4px; }
 .room strong { font: 900 1.625rem/1.05 Londrina, sans-serif; }
@@ -122,6 +122,16 @@ svg { display: block; width: 100%; height: 100%; }
 .wall.split { background: linear-gradient(to top right, transparent 49%, var(--line) 49.5% 50.5%, transparent 51%); font-size: calc(var(--size) * .23); }
 .wall.split .down { right: auto; left: 8px; translate: none; }
 .wall.split .across { top: 12px; translate: none; right: 6px; }
+
+/* ---------- Sudoku ---------- */
+.sudoku .cell { background: var(--paper); }
+.sudoku .shaded { background: var(--t1); }
+.sudoku .value { inset: 0; font-weight: 400; }
+.sudoku .given .value { font-weight: 700; }
+.sudoku .notes { inset: 6px 6px auto; }
+.sudoku .inline { background: color-mix(in srgb, var(--t0) 55%, var(--paper)); }
+.sudoku .shaded.inline { background: color-mix(in srgb, var(--t0) 65%, var(--t1)); }
+.sudoku .twin { background: var(--main); }
 
 /* ---------- Target ---------- */
 .target { display: grid; justify-items: center; gap: min(5cqh, 48px); width: 100%; }
@@ -224,14 +234,14 @@ dialog p, dialog li { font-size: 1.3125rem; margin-bottom: 10px; } dialog ul { p
 @media (orientation: portrait), (max-width: 800px) {
   .play { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .tray { justify-self: center; width: min(100%, 700px); }
-  .key { min-height: 76px; } .keypad { grid-template-columns: repeat(6, 1fr); }
+  .key { min-height: 76px; } .keypad { grid-template-columns: repeat(var(--upright), 1fr); }
   .chips { grid-template-columns: repeat(5, 1fr); }
   .ops { grid-template-columns: repeat(calc(var(--ops) * 2), 1fr); } .ops .op { grid-column: span 2; } .key.op { min-height: 80px; } .ops .soft { grid-column: span var(--ops); }
   .game h1 { font-size: 1.875rem; } .game header .button { padding: 0 14px; }
-  .rooms { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
 @media (max-width: 640px) {
   .top { grid-template-columns: minmax(0, 1fr); } .scene { display: none; }
+  .rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vault { flex-direction: column; align-items: start; }
   .game header { flex-wrap: wrap; } .game h1 { font-size: 1.75rem; order: -1; width: 100%; margin: 0; }
   .button { padding: 0 14px; }

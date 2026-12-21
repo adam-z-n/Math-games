@@ -1,10 +1,11 @@
 import { LEVELS, generate } from '../logic/pattern.js';
 import { h, keypad, answerBoxes } from '../dom.js';
+import { store } from '../store.js';
 
 export default {
   levels: LEVELS,
   start({ stage, tray, level, theme, say, sfx, miss, win }) {
-    const { terms, blanks, rule } = generate(level);
+    const { terms, blanks, rule } = store.unlike('pattern', () => generate(level), (p) => p.terms.join());
     let hints = 0;
     const items = [];
     const cars = terms.map((v, i) => {

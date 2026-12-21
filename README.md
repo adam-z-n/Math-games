@@ -1,6 +1,6 @@
 # Math games
 
-Eight math puzzle games for an iPad, wrapped in a swappable theme. No accounts, no ads, no server. After one visit it works with no internet connection.
+Nine math puzzle games for an iPad, wrapped in a swappable theme. No accounts, no ads, no server. After one visit it works with no internet connection.
 
 | Game | In the agent theme | Skill |
 |---|---|---|
@@ -12,6 +12,7 @@ Eight math puzzle games for an iPad, wrapped in a swappable theme. No accounts, 
 | `pattern` | Night Train | Fill in number patterns |
 | `pyramid` | Pyramid Heist | Number pyramids |
 | `kakuro` | Crossed Wires | Small crossword-style sum grids |
+| `sudoku` | Stakeout | Sudoku: 4×4, then 6×6, then 9×9 |
 
 ## Put it on the iPad
 

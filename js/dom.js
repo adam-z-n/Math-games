@@ -27,7 +27,7 @@ export function keypad(onKey, { max = 9, zero = true, enter = false, extra = [] 
     return b;
   };
   const digits = Array.from({ length: max }, (_, i) => key(String(i + 1), String(i + 1)));
-  return h('div', { class: 'keypad' },
+  return h('div', { class: 'keypad', style: `--upright:${max <= 6 ? max + 1 : zero ? 6 : 5}` },
     digits,
     key('⌫', 'Backspace', 'soft', 'Erase'),
     zero && key('0', '0'),

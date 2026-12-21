@@ -16,7 +16,7 @@ export default {
       }))));
     const items = p.clues.map((c) => ({ ...c, answer: c.value, el: h('button', { type: 'button', class: 'box', 'aria-label': `Answer for ${c.letter}` }) }));
     stage.append(h('div', { class: 'codes' }, h('h2', {}, q), message,
-      h('div', { class: `clues ${items.length > 8 ? 'many' : ''}` }, items.map((it) => h('div', { class: 'clue-card', onclick: (e) => { if (e.target !== it.el) boxes.select(it); } },
+      h('div', { class: `clues ${items.length > 6 ? 'many' : ''}` }, items.map((it) => h('div', { class: 'clue-card', onclick: (e) => { if (e.target !== it.el) boxes.select(it); } },
         h('b', {}, it.letter), h('span', {}, `${it.text} =`), it.el)))));
     const boxes = answerBoxes({
       items,

@@ -9,6 +9,7 @@ import * as codes from '../js/logic/codes.js';
 import * as machine from '../js/logic/machine.js';
 import * as pattern from '../js/logic/pattern.js';
 import * as pyramid from '../js/logic/pyramid.js';
+import * as sudoku from '../js/logic/sudoku.js';
 import theme from '../themes/active.js';
 
 const each = (levels, n, fn) => levels.forEach((_, i) => {
@@ -65,6 +66,38 @@ test('machines never go below zero and quiz numbers are new', () => each(machine
   for (const x of [...p.chips, ...p.quiz]) assert.ok(machine.run(p.rule, x) >= 0);
   assert.ok(p.quiz.length >= 2 && p.quiz.every((x) => !p.chips.includes(x)));
 }));
+
+test('machine answers are whole numbers', () => each(machine.LEVELS, 300, (lv, r) => {
+  const p = machine.generate(lv, r);
+  for (const x of [...p.chips, ...p.quiz]) assert.ok(Number.isInteger(machine.run(p.rule, x)));
+}));
+
+test('sudoku grids are valid and have exactly one answer', () => each(sudoku.LEVELS, 25, (lv, r) => {
+  const p = sudoku.generate(lv, r), units = sudoku.groups(p);
+  for (const u of units) assert.equal(new Set(u.cells.map((c) => p.answer[c])).size, p.n);
+  assert.equal(p.start.filter((v) => !v).length, sudoku.LEVELS[lv - 1].blanks);
+  p.start.forEach((v, i) => assert.ok(!v || v === p.answer[i]));
+  // Independent brute-force count, not the step solver the generator uses.
+  const g = [...p.start], peers = g.map((_, i) => units.filter((u) => u.cells.includes(i)).flatMap((u) => u.cells));
+  let found = 0;
+  const go = () => {
+    let at = -1, opts = null;
+    for (let i = 0; i < g.length; i++) if (!g[i]) {
+      const seen = new Set(peers[i].map((c) => g[c])), o = [];
+      for (let d = 1; d <= p.n; d++) if (!seen.has(d)) o.push(d);
+      if (!opts || o.length < opts.length) { at = i; opts = o; }
+    }
+    if (at < 0) { found++; return; }
+    for (const d of opts) { if (found > 1) break; g[at] = d; go(); g[at] = 0; }
+  };
+  go();
+  assert.equal(found, 1);
+}));
+
+test('no joke appears twice', () => {
+  assert.equal(new Set(theme.riddles.map((x) => x.q)).size, theme.riddles.length);
+  assert.equal(new Set(theme.riddles.map((x) => x.a)).size, theme.riddles.length);
+});
 
 test('patterns are whole, not negative, and have two gaps', () => each(pattern.LEVELS, 200, (lv, r) => {
   const p = pattern.generate(lv, r);

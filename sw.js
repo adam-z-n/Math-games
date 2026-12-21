@@ -1,5 +1,5 @@
 // Written by npm run build. Don't edit by hand.
-const CACHE = 'math-games-efacd61702';
+const CACHE = 'math-games-1d5707abf4';
 const FILES = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const FILES = [
   "js/games/machine.js",
   "js/games/pattern.js",
   "js/games/pyramid.js",
+  "js/games/sudoku.js",
   "js/games/target.js",
   "js/logic/cages.js",
   "js/logic/codes.js",
@@ -23,6 +24,7 @@ const FILES = [
   "js/logic/pattern.js",
   "js/logic/pyramid.js",
   "js/logic/rng.js",
+  "js/logic/sudoku.js",
   "js/logic/target.js",
   "js/main.js",
   "js/registry.js",

@@ -28,8 +28,8 @@ def evaluate(t):
 hint = lambda p: p.get_by_role('button', name='Hint', exact=True).click()
 
 def solve(p, game):
-    if game in ('cages', 'kakuro'):
-        for _ in range(60):
+    if game in ('cages', 'kakuro', 'sudoku'):
+        for _ in range(120):
             if p.locator('dialog').count(): break
             hint(p); p.wait_for_timeout(5)
             if p.locator('.cell').evaluate_all("c => c.every(e => (e.querySelector('.value') ?? e).textContent)"): break
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     # Every game, every level, can be finished.
     ctx, p = open_page(browser)
     p.clock.install()
-    for i, game in enumerate(['cages', 'target', 'drill', 'codes', 'machine', 'pattern', 'pyramid', 'kakuro']):
+    for i, game in enumerate(['cages', 'target', 'drill', 'codes', 'machine', 'pattern', 'pyramid', 'kakuro', 'sudoku']):
         for level in range(1, 8):
             p.evaluate("""([g, l]) => { const d = JSON.parse(localStorage['math-games'] || '{}'); d.games ??= {};
                 d.games[g] = {level: l, clean: 0, rough: 0, solved: 0, seen: true}; localStorage['math-games'] = JSON.stringify(d); }""", [game, level])

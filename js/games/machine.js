@@ -1,10 +1,11 @@
-import { LEVELS, generate, run, describe } from '../logic/machine.js';
+import { LEVELS, generate, run, describe, firstStep } from '../logic/machine.js';
 import { h, keypad, answerBoxes } from '../dom.js';
+import { store } from '../store.js';
 
 export default {
   levels: LEVELS,
   start({ stage, tray, level, theme, say, sfx, miss, win }) {
-    const { rule, chips, examples, quiz } = generate(level), t = theme.machine;
+    const { rule, chips, examples, quiz } = store.unlike('machine', () => generate(level), (p) => describe(p.rule)), t = theme.machine;
     const tried = [];
     let boxes = null, hints = 0;
     const inSlot = h('div', { class: 'port' }), outSlot = h('div', { class: 'port out' });
@@ -53,11 +54,14 @@ export default {
         hints++;
         const [a, b] = [...tried].sort((x, y) => x - y);
         if (hints === 1) {
+          if (rule.from) return say('The number going in gets bigger. What happens to the number coming out?');
+          if (rule.div === 2) return say('When the number going in grows by 2, how much does the number coming out grow?');
           return say(rule.mul === 1
             ? `${a} became ${run(rule, a)}. How far apart are they? Is it the same for ${b}?`
             : `When the number going in grows by 1, how much does the number coming out grow?`);
         }
-        if (hints === 2 && rule.mul > 1 && rule.add) return say(`The first step is ${rule.mul === 2 ? 'double it' : `times ${rule.mul}`}. Then one more small step.`);
+        if (hints === 2 && rule.from) return say(`Add the two numbers in each pair: ${a} + ${run(rule, a)}, ${b} + ${run(rule, b)}. What do you notice?`);
+        if (hints === 2 && rule.mul * rule.div > 1 && rule.add) return say(`The first step is ${firstStep(rule)}. Then one more small step.`);
         say(`The rule is: ${describe(rule)}.`);
       },
     };

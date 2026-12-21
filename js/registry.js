@@ -8,6 +8,7 @@ import machine from './games/machine.js';
 import pattern from './games/pattern.js';
 import pyramid from './games/pyramid.js';
 import kakuro from './games/kakuro.js';
+import sudoku from './games/sudoku.js';
 
 export const GAMES = {
   cages: { screen: cages, group: 'grid', goal: 1 },
@@ -18,4 +19,5 @@ export const GAMES = {
   pattern: { screen: pattern, group: 'rule', goal: 3 },
   pyramid: { screen: pyramid, group: 'grid', goal: 2 },
   kakuro: { screen: kakuro, group: 'grid', goal: 1 },
+  sudoku: { screen: sudoku, group: 'grid', goal: 1 },
 };
