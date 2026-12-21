@@ -59,7 +59,7 @@ def solve(p, game):
         # Try every number in every open box until all are filled.
         p.evaluate("""() => {
             const press = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-            for (let n = 0; n < 700; n++) for (const box of document.querySelectorAll('.box:not(.done)')) {
+            for (let n = 0; n <= 1000; n++) for (const box of document.querySelectorAll('.box:not(.done)')) {
                 box.click();
                 [...String(n)].forEach(press);
                 press('Enter');
@@ -67,7 +67,7 @@ def solve(p, game):
         }""")
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+    browser = pw.chromium.launch(executable_path=os.environ.get('CHROME') or shutil.which('google-chrome'))
 
     # Every game, every level, can be finished.
     ctx, p = open_page(browser)
@@ -89,7 +89,8 @@ with sync_playwright() as pw:
     # Missions light the vault, and the vault pays out.
     ctx, p = open_page(browser)
     p.clock.install()
-    p.evaluate("localStorage['math-games'] = JSON.stringify({...JSON.parse(localStorage['math-games']), lights: 6})")
+    # An old save with 8 lights becomes 80 points; three missions bring it past 90.
+    p.evaluate("localStorage['math-games'] = JSON.stringify({...JSON.parse(localStorage['math-games']), lights: 8})")
     p.reload()
     for m in range(3):
         while not p.locator('.mission').nth(m).evaluate("e => e.classList.contains('complete')"):
@@ -104,6 +105,41 @@ with sync_playwright() as pw:
     p.wait_for_selector('.prizes li', timeout=5000)
     assert p.locator('.prizes li').count() == 1
     p.screenshot(path='/tmp/after.png', full_page=True)
+    ctx.close()
+
+    # Practice levels earn nothing, the daily bonus challenge pays out, and ranks go up.
+    ctx, p = open_page(browser)
+    p.clock.install()
+    def setup(games, shot=None):
+        p.evaluate("""([games, shot]) => { const d = JSON.parse(localStorage['math-games']); d.sound = false;
+            for (const [g, v] of Object.entries(games)) d.games[g] = { clean: 0, rough: 0, solved: 1, seen: true, ...v };
+            if (shot) d.daily.shot = { id: shot, taken: false, scored: false };
+            localStorage['math-games'] = JSON.stringify(d); }""", [games, shot])
+        p.reload(); p.wait_for_selector('.room')
+    def finish(game):
+        solve(p, game); p.clock.run_for(1000); p.wait_for_selector('dialog', timeout=5000)
+        text = p.locator('dialog').inner_text()
+        p.locator('dialog').get_by_role('button', name='Headquarters').click(); p.wait_for_selector('.home')
+        return text
+    room = lambda g: p.locator('.room').nth(['cages', 'target', 'drill', 'codes', 'machine', 'pattern', 'pyramid', 'kakuro', 'sudoku'].index(g))
+    setup({'pyramid': {'level': 1, 'floor': 3, 'best': 3}})
+    room('pyramid').click()
+    assert 'Practice' in p.locator('.radio').inner_text()
+    text = finish('pyramid')
+    assert 'Practice level' in text and '+' not in text, text
+    assert 'practice' in room('pyramid').inner_text().lower()
+    print('practice |', text.replace('\n', ' / '))
+    setup({'pyramid': {'level': 3, 'floor': 3, 'best': 3}}, shot='pyramid')
+    p.locator('.shot').click()
+    text = finish('pyramid')
+    assert 'cleared' in text and '+24 points' in text, text   # level 4: 4 points, plus 20 for the challenge
+    assert p.locator('.shot').is_disabled()
+    print('shot |', text.replace('\n', ' / '))
+    setup({'pyramid': {'level': 6, 'floor': 6, 'best': 5}})
+    room('pyramid').click()
+    text = finish('pyramid')
+    assert 'New rank' in text, text
+    print('rank |', text.replace('\n', ' / '))
     ctx.close()
 
     # A physical keyboard's Return key enters an answer after its box is tapped.
@@ -126,7 +162,8 @@ with sync_playwright() as pw:
         p.reload(); p.wait_for_selector('.home')
         looks.add((p.locator('.title p').inner_text(), p.evaluate("getComputedStyle(document.documentElement).backgroundColor")))
         assert p.locator('.prizes li').count() == 2
-        assert p.locator('.room').nth(1).locator('small').inner_text() == 'Level 3'
+        # Progress carries over: the old save's level 3 shows, after the rank in that adventure's words.
+        assert p.locator('.room').nth(1).locator('small').inner_text().endswith('Level 3')
         assert p.locator('h1').inner_text() == 'Math Adventures'
     assert len(looks) == 4, looks
     p.locator('.room').nth(3).click()

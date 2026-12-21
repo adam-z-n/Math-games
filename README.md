@@ -26,7 +26,13 @@ Always play from the icon. Progress is saved on that iPad only, and deleting the
 
 Three clean solves in a row move a game up a level. Two hard ones in a row move it down quietly. The − and + buttons set the level by hand. The drill never changes level by itself, so the race against your best stays fair.
 
-Each day has three missions. Every finished mission lights one of nine vault lights, and a full vault gives a prize. Nothing is lost by skipping a day.
+Each game remembers the level he has earned. Moving up on his own earns a level; so does a strong drill run (18 right, at most 2 misses). Playing below the earned level with − is practice: it's fine to do, but it earns no points and doesn't count toward missions. Moving down on his own after a hard patch lowers the earned level with him.
+
+Every solve earns points equal to its level, one less if a hint was used. A finished mission adds 5. Ten points light one of nine vault lights, and a full vault gives a prize. So harder levels fill the vault faster. Nothing is lost by skipping a day.
+
+Each day also has one bonus challenge: a puzzle one level above where he plays now. Solved with no hints, it's worth 20 points (two lights). Using a hint finishes it with no bonus. Leaving before the end doesn't use it up.
+
+Each game tile shows a rank from the highest level he has solved, such as Recruit, Agent, Special Agent and Master Spy. The top level always gives the top rank. Each adventure names its own ranks.
 
 ## Adventures
 

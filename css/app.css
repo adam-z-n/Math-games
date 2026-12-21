@@ -44,6 +44,23 @@ svg { display: block; width: 100%; height: 100%; }
 .pips { display: flex; gap: 8px; margin-top: 6px; }
 .pips i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--deep); }
 .pips i.on { background: var(--good); }
+
+/* Daily bonus challenge */
+.shot {
+  display: flex; align-items: center; gap: 18px; width: 100%; margin-top: 10px; text-align: left; padding: 10px 18px 10px 12px;
+  background: var(--deep); color: var(--paper); border: 4px dashed var(--main); border-radius: 4px 22px 4px 4px;
+}
+.shot .icon { width: 64px; height: 64px; padding: 6px; flex: none; }
+.shot small { display: block; font: 900 1.125rem/1 Londrina, sans-serif; color: var(--main); }
+.shot strong { display: block; font: 900 1.5rem/1.1 Londrina, sans-serif; }
+.shot .mission-text > span { font-size: 1rem; }
+.shot.taken { opacity: .6; border-style: solid; border-color: var(--line); }
+.shot.scored { opacity: 1; border-color: var(--good); } .shot.scored small { color: var(--good); }
+
+/* Points toward the next light */
+.meter { display: grid; gap: 6px; margin: -6px 0 16px; font-size: 1rem; }
+.meter .bar { display: block; height: 14px; width: min(300px, 100%); border-radius: 7px; background: var(--night); overflow: hidden; }
+.meter .bar i { display: block; height: 100%; background: var(--main); border-radius: 7px; }
 .brief > p { margin-top: 12px; }
 
 .vault { display: flex; gap: 32px; align-items: center; background: var(--deep); border-radius: 4px; padding: 24px 28px; }
