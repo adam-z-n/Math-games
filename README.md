@@ -1,8 +1,8 @@
-# Math games
+# Math Adventures
 
-Nine math puzzle games for an iPad, wrapped in a swappable theme. No accounts, no ads, no server. After one visit it works with no internet connection.
+Nine math puzzle games for an iPad, with four adventures to play them in: secret agent, space explorer, wizard and scientist. No accounts, no ads, no server. After one visit it works with no internet connection.
 
-| Game | In the agent theme | Skill |
+| Game | In the secret agent adventure | Skill |
 |---|---|---|
 | `cages` | Laser Grid | KenKen-style grids |
 | `target` | Safe Cracker | Adsumudi-style: use every number to hit a target |
@@ -28,14 +28,17 @@ Three clean solves in a row move a game up a level. Two hard ones in a row move 
 
 Each day has three missions. Every finished mission lights one of nine vault lights, and a full vault gives a prize. Nothing is lost by skipping a day.
 
-## Change the theme
+## Adventures
 
-1. Copy `themes/agent` to a new folder, such as `themes/space`.
-2. Edit `theme.js` in it: names, words, colors, pictures, prizes and riddles. Replace `icon-180.png` and `icon-512.png`.
-3. Point `themes/active.js` at the new folder.
-4. Run `npm run build`.
+**Change adventure** on the home screen switches the names, words, colors, pictures and prizes. Levels, missions and the number of prizes belong to the player, so they carry over.
 
-Progress carries over between themes.
+To add one:
+
+1. Copy a file in `themes/`, such as `themes/space.js`, and change its `id`, `label` and everything else you like.
+2. List it in `themes/index.js`.
+3. Run `npm run build` and `npm test`. The tests check that nothing is missing and that the colors are readable.
+
+`themes/riddles.js` holds the riddles every adventure shares. `themes/app.js` holds the app's own name and color, and `icons/` its icon. The wizard theme is an original world: keep it free of names and characters from books or films, since this repo is public.
 
 ## Change the code
 

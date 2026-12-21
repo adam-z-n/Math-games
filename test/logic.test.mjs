@@ -10,7 +10,7 @@ import * as machine from '../js/logic/machine.js';
 import * as pattern from '../js/logic/pattern.js';
 import * as pyramid from '../js/logic/pyramid.js';
 import * as sudoku from '../js/logic/sudoku.js';
-import theme from '../themes/active.js';
+import themes from '../themes/index.js';
 
 const each = (levels, n, fn) => levels.forEach((_, i) => {
   for (let s = 0; s < n; s++) fn(i + 1, seeded(s * 7919 + i));
@@ -48,7 +48,7 @@ test('drill sums stay in range', () => each(drill.LEVELS, 500, (lv, r) => {
 }));
 
 test('every riddle works at every code level', () => each(codes.LEVELS, 4, (lv, r) => {
-  for (const { a } of theme.riddles) {
+  for (const { a } of new Set(themes.flatMap((t) => t.riddles))) {
     assert.match(a, /^[A-Z ]+$/);
     const p = codes.generate(lv, a, r);
     assert.ok(p.clues.length <= 10, `${a} has too many different letters`);
@@ -94,9 +94,34 @@ test('sudoku grids are valid and have exactly one answer', () => each(sudoku.LEV
   assert.equal(found, 1);
 }));
 
-test('no joke appears twice', () => {
-  assert.equal(new Set(theme.riddles.map((x) => x.q)).size, theme.riddles.length);
-  assert.equal(new Set(theme.riddles.map((x) => x.a)).size, theme.riddles.length);
+test('no joke appears twice in an adventure', () => {
+  for (const { riddles } of themes) {
+    assert.equal(new Set(riddles.map((x) => x.q)).size, riddles.length);
+    assert.equal(new Set(riddles.map((x) => x.a)).size, riddles.length);
+  }
+});
+
+test('every adventure is complete', () => {
+  const shape = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) =>
+    [k, Array.isArray(v) || typeof v !== 'object' ? typeof v : shape(v)]));
+  for (const t of themes) {
+    assert.deepEqual(shape(t), shape(themes[0]), t.id);
+    assert.equal(t.prizes.length, 16);
+    assert.equal(t.colors.tints.length, 6);
+    assert.ok(Object.values(t.games).every((g) => g.name.length <= 13 && g.how.length));
+  }
+  assert.equal(new Set(themes.map((t) => t.id)).size, themes.length);
+});
+
+test('text is readable in every adventure', () => {
+  const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const { id, colors: c } of themes) {
+    for (const [a, b] of [['paper', 'night'], ['paper', 'deep'], ['main', 'deep'], ['good', 'deep'], ['main', 'night']])
+      assert.ok(ratio(c[a], c[b]) >= 4.5, `${id}: ${a} on ${b} is ${ratio(c[a], c[b]).toFixed(1)}`);
+    for (const t of c.tints) assert.ok(ratio(t, c.deep) >= 7, `${id}: ${t}`);
+  }
 });
 
 test('patterns are whole, not negative, and have two gaps', () => each(pattern.LEVELS, 200, (lv, r) => {

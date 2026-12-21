@@ -10,7 +10,7 @@ export default {
     const items = [];
     const cars = terms.map((v, i) => {
       if (!blanks.includes(i)) return h('div', { class: 'car' }, String(v));
-      const el = h('button', { type: 'button', class: 'car box', 'aria-label': `Empty car ${i + 1}` });
+      const el = h('button', { type: 'button', class: 'car box', 'aria-label': `Missing number ${i + 1}` });
       items.push({ el, answer: v });
       return el;
     });

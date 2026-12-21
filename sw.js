@@ -1,10 +1,9 @@
 // Written by npm run build. Don't edit by hand.
-const CACHE = 'math-games-1d5707abf4';
+const CACHE = 'math-games-292f26ecd5';
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "themes/active.js",
   "css/app.css",
   "js/dom.js",
   "js/games/cages.js",
@@ -34,9 +33,16 @@ const FILES = [
   "fonts/lexend-latin-700-normal.woff2",
   "fonts/londrina-solid-latin-400-normal.woff2",
   "fonts/londrina-solid-latin-900-normal.woff2",
-  "themes/agent/icon-180.png",
-  "themes/agent/icon-512.png",
-  "themes/agent/theme.js"
+  "themes/agent.js",
+  "themes/app.js",
+  "themes/art.js",
+  "themes/index.js",
+  "themes/riddles.js",
+  "themes/scientist.js",
+  "themes/space.js",
+  "themes/wizard.js",
+  "icons/icon-180.png",
+  "icons/icon-512.png"
 ];
 
 self.addEventListener('install', (e) => {

@@ -5,7 +5,7 @@ import { store } from '../store.js';
 export default {
   levels: LEVELS,
   start({ stage, tray, level, theme, say, sfx, miss, win }) {
-    const pickIndex = store.nextRiddle(theme.riddles.length), { q, a } = theme.riddles[pickIndex];
+    const { q, a } = store.nextRiddle(theme.riddles);
     const p = generate(level, a);
     const slots = [];
     const message = h('div', { class: 'message', style: `--len:${Math.max(...a.split(' ').map((w) => w.length))}`, 'aria-label': 'Secret message' }, a.split(' ').map((word) =>
@@ -26,7 +26,7 @@ export default {
         say(`${it.answer} is the letter ${it.letter}.`, 'good');
       },
       onWrong(it, tried) { miss(); say(`${it.text} isn't ${tried}. Try again.`, 'alert'); },
-      onDone() { store.usedRiddle(pickIndex); win(`${q} ${a[0]}${a.slice(1).toLowerCase()}!`); },
+      onDone() { store.usedRiddle(a); win(`${q} ${a[0]}${a.slice(1).toLowerCase()}!`); },
     });
     tray.append(keypad(boxes.key, { enter: true }));
     return { key: boxes.key, hint() { hintSum(boxes.selected, say); } };

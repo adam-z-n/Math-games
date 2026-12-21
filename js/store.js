@@ -1,5 +1,6 @@
 // Progress, saved on this device only.
 import { GAMES } from './registry.js';
+import agent from '../themes/agent.js';
 import { seeded, pick, shuffle } from './logic/rng.js';
 
 const KEY = 'math-games';
@@ -8,6 +9,8 @@ export const VAULT_SIZE = 9;
 const fresh = () => ({ v: 1, sound: true, games: {}, best: {}, daily: null, lights: 0, prizes: 0, riddles: [] });
 let data = fresh();
 try { data = { ...data, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* start fresh */ }
+// Seen riddles used to be saved by position in the agent list. Now they're saved by answer.
+data.riddles = data.riddles.map((x) => (typeof x === 'number' ? agent.riddles[x]?.a : x)).filter(Boolean);
 navigator.storage?.persist?.().catch(() => {});
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* keep playing */ } };
@@ -17,6 +20,8 @@ const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.
 export const store = {
   get sound() { return data.sound; },
   set sound(v) { data.sound = v; save(); },
+  get theme() { return data.theme; },
+  set theme(id) { data.theme = id; save(); },
   get lights() { return data.lights; },
   get prizes() { return data.prizes; },
   game,
@@ -76,9 +81,14 @@ export const store = {
   best: (level) => data.best[level] ?? null,
   setBest(level, times) { data.best[level] = times; save(); },
 
-  nextRiddle(count) {
-    let open = Array.from({ length: count }, (_, i) => i).filter((i) => !data.riddles.includes(i));
-    if (!open.length) { data.riddles = data.riddles.slice(-5); open = Array.from({ length: count }, (_, i) => i).filter((i) => !data.riddles.includes(i)); }
+  // A riddle he hasn't solved yet. Once he's solved them all, they start over.
+  nextRiddle(list) {
+    let open = list.filter((x) => !data.riddles.includes(x.a));
+    if (!open.length) {
+      const last = data.riddles.slice(-5);
+      data.riddles = data.riddles.filter((a) => last.includes(a) || !list.some((x) => x.a === a));
+      open = list.filter((x) => !last.includes(x.a));
+    }
     return pick(Math.random, open);
   },
   // Makes a puzzle that isn't one of the last few he saw in this game.
@@ -91,5 +101,5 @@ export const store = {
     save();
     return p;
   },
-  usedRiddle(i) { data.riddles.push(i); save(); },
+  usedRiddle(answer) { data.riddles.push(answer); save(); },
 };

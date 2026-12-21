@@ -1,11 +1,13 @@
-import theme from '../themes/active.js';
+import APP from '../themes/app.js';
+import THEMES from '../themes/index.js';
 import { GAMES } from './registry.js';
 import { store, VAULT_SIZE } from './store.js';
 import { sound } from './sound.js';
 import { h } from './dom.js';
 
 const app = document.getElementById('app');
-const W = theme.words;
+let theme = THEMES.find((t) => t.id === store.theme) ?? THEMES[0];
+let W = theme.words;
 let current = null; // the game being played
 
 applyTheme();
@@ -26,11 +28,36 @@ document.addEventListener('keydown', (e) => {
 
 function applyTheme() {
   const root = document.documentElement.style;
-  for (const [name, value] of Object.entries(theme.colors)) {
-    if (name === 'tints') value.forEach((c, i) => root.setProperty(`--t${i}`, c));
-    else root.setProperty(`--${name}`, value);
-  }
-  document.title = theme.appName;
+  W = theme.words;
+  document.documentElement.dataset.cars = theme.cars;
+  document.querySelector('meta[name=theme-color]').content = theme.colors.night;
+  for (const [name, value] of colorVars(theme)) root.setProperty(name, value);
+}
+
+function colorVars({ colors: { tints, ...rest } }) {
+  return [...Object.entries(rest).map(([k, v]) => [`--${k}`, v]), ...tints.map((c, i) => [`--t${i}`, c])];
+}
+
+// Levels, missions and prizes belong to the player, so they carry over to every adventure.
+function chooseAdventure() {
+  const d = h('dialog', { class: 'adventures', 'aria-label': 'Choose your adventure' },
+    h('h2', {}, 'Choose your adventure'),
+    h('div', { class: 'choices' }, THEMES.map((t) => h('button', {
+      type: 'button', class: 'choice', 'aria-pressed': String(t === theme),
+      style: colorVars(t).map(([k, v]) => `${k}:${v}`).join(';'),
+      onclick: () => {
+        theme = t;
+        store.theme = t.id;
+        applyTheme();
+        sfx('right');
+        home();
+        d.close();
+      },
+    }, h('span', { class: 'preview', html: t.art.hero }), h('strong', {}, t.label)))),
+    h('div', { class: 'buttons' }, h('button', { type: 'button', class: 'button quiet', onclick: () => d.close() }, 'Close')));
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  d.showModal();
 }
 
 const sfx = (name) => sound.play(name);
@@ -64,7 +91,9 @@ function home() {
     h('section', { class: 'top' },
       h('div', { class: 'scene', html: theme.art.hero }),
       h('div', { class: 'brief' },
-        h('div', { class: 'title' }, h('h1', {}, theme.appName), soundBtn),
+        h('h1', {}, APP.name),
+        h('div', { class: 'title' }, h('p', {}, theme.world),
+          h('button', { type: 'button', class: 'button quiet', onclick: chooseAdventure }, 'Change adventure'), soundBtn),
         h('h2', {}, W.missions),
         h('div', { class: 'missions' }, missions.map(mission)),
         allDone && h('p', {}, W.allDone))),
@@ -128,7 +157,7 @@ function play(id) {
       const r = store.record(id, { ...stats, adapt });
       const notes = [detail, r.leveledUp && W.levelUp(store.game(id).level)].filter(Boolean);
       const m = r.mission;
-      if (m && !r.missionDone) notes.push(`Mission: ${m.done} of ${m.goal} done.`);
+      if (m && !r.missionDone) notes.push(W.missionCount(m.done, m.goal));
       // Let him see the finished board for a moment first.
       setTimeout(() => {
         if (current !== self) return; // he already left

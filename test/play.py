@@ -114,6 +114,26 @@ with sync_playwright() as pw:
     assert card.locator('.box.done').count() == 1
     ctx.close()
 
+    # Switching adventure changes the look, sticks after a reload, and keeps progress.
+    ctx, p = open_page(browser)
+    p.evaluate("localStorage['math-games'] = JSON.stringify({games: {target: {level: 3, clean: 0, rough: 0, solved: 4, seen: true}}, prizes: 2, riddles: [0, 2]})")
+    p.reload()
+    looks = set()
+    for label in ['Space explorer', 'Wizard', 'Scientist', 'Secret agent']:
+        p.get_by_role('button', name='Change adventure').click()
+        p.locator('.choice', has_text=label).click()
+        p.wait_for_selector('dialog', state='detached')
+        p.reload(); p.wait_for_selector('.home')
+        looks.add((p.locator('.title p').inner_text(), p.evaluate("getComputedStyle(document.documentElement).backgroundColor")))
+        assert p.locator('.prizes li').count() == 2
+        assert p.locator('.room').nth(1).locator('small').inner_text() == 'Level 3'
+        assert p.locator('h1').inner_text() == 'Math Adventures'
+    assert len(looks) == 4, looks
+    p.locator('.room').nth(3).click()
+    assert p.evaluate("JSON.parse(localStorage['math-games']).riddles") in ([0, 2], ['UNDERCOVER', 'A PIANO'])
+    print('adventures | ok')
+    ctx.close()
+
     # Works with no connection after one visit.
     ctx, p = open_page(browser)
     p.evaluate("navigator.serviceWorker.ready.then(() => 1)")
@@ -121,6 +141,9 @@ with sync_playwright() as pw:
     p.reload()
     ctx.set_offline(True); server.shutdown(); server.server_close()
     p.reload(); p.wait_for_selector('.room')
+    p.get_by_role('button', name='Change adventure').click()
+    p.locator('.choice', has_text='Wizard').click()
+    p.wait_for_selector('dialog', state='detached')
     p.locator('.room').first.click()
     assert p.locator('.cell').count() == 9
     assert p.evaluate("Promise.all(['400 16px Lexend','900 16px Londrina'].map(f => document.fonts.load(f))).then(r => r.every(x => x.length))")
