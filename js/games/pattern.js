@@ -13,7 +13,7 @@ export default {
       items.push({ el, answer: v });
       return el;
     });
-    stage.append(h('div', { class: 'train' }, h('div', { class: 'engine', html: theme.games.pattern.icon }), h('div', { class: 'cars' }, cars)));
+    stage.append(h('div', { class: 'train' }, h('div', { class: 'engine', html: theme.games.pattern.icon }), h('div', { class: 'cars', style: `--count:${terms.length}` }, cars)));
     const boxes = answerBoxes({
       items,
       onRight: () => sfx('right'),

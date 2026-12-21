@@ -1,5 +1,5 @@
 // Written by npm run build. Don't edit by hand.
-const CACHE = 'math-games-5b293c4f57';
+const CACHE = 'math-games-efacd61702';
 const FILES = [
   "./",
   "index.html",

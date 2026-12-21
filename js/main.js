@@ -16,7 +16,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 
 document.addEventListener('keydown', (e) => {
   if (!current || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'Enter' && e.target.closest?.('button')) return; // let a focused button work
+  if (e.key === 'Enter' && e.target.closest?.('button')) {
+    if (!e.target.closest('.box')) return; // let a focused button work
+    e.preventDefault(); // on an answer box, Return enters the answer
+  }
   if (e.key.startsWith('Arrow')) e.preventDefault();
   current.key?.(e.key);
 });

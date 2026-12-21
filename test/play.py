@@ -106,6 +106,14 @@ with sync_playwright() as pw:
     p.screenshot(path='/tmp/after.png', full_page=True)
     ctx.close()
 
+    # A physical keyboard's Return key enters an answer after its box is tapped.
+    ctx, p = open_page(browser)
+    p.locator('.room').nth(3).click(); p.locator('dialog button').click()
+    card = p.locator('.clue-card').nth(1); card.locator('.box').click()
+    p.keyboard.type(str(evaluate(card.locator('span').inner_text()))); p.keyboard.press('Enter')
+    assert card.locator('.box.done').count() == 1
+    ctx.close()
+
     # Works with no connection after one visit.
     ctx, p = open_page(browser)
     p.evaluate("navigator.serviceWorker.ready.then(() => 1)")

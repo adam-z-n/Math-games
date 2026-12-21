@@ -15,7 +15,7 @@ export default {
     const opBtns = ops.map((o) => h('button', { type: 'button', class: 'key op', onclick: () => chooseOp(o), 'aria-label': { '+': 'plus', '−': 'minus', '×': 'times', '÷': 'divided by' }[o] }, o));
     const undoBtn = h('button', { type: 'button', class: 'key soft', onclick: undo }, 'Undo');
     const resetBtn = h('button', { type: 'button', class: 'key soft', onclick: () => { while (past.length) undo(); } }, 'Start over');
-    tray.append(h('div', { class: 'ops' }, opBtns, undoBtn, resetBtn));
+    tray.append(h('div', { class: 'ops', style: `--ops:${ops.length}` }, opBtns, undoBtn, resetBtn));
 
     function paint() {
       row.replaceChildren(...tiles.map((t) => h('button', {
